@@ -63,10 +63,11 @@ dialog .go{background:#14213d;color:#fff}
 .sw{width:58px;height:58px;border-radius:50%!important;padding:0!important}
 .sw[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 0 0 8px #14213d}
 dialog small{font-size:14px;color:#4b566e;display:block}
+.apps{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}.apps a{display:flex;align-items:center;gap:9px;min-height:52px;padding:0 18px;border-radius:14px;background:#1b2338;color:#fff;font-weight:600;text-decoration:none;touch-action:manipulation;-webkit-touch-callout:none}
 #a #mic{display:flex;align-items:center;gap:10px;min-height:64px;padding:0 30px;font-size:21px}#a .act{align-items:center}
 #ball{display:block;width:132px;height:132px;border-radius:50%!important;margin:6px auto 14px;padding:0;background:#5b2a6e!important;color:#fff;box-shadow:0 0 0 calc(var(--lv,0)*20px) #5b2a6e40;transition:box-shadow .08s}#ball.wait{opacity:.5}#ball svg{width:58px;height:58px;vertical-align:middle}
 #say{text-align:center;font-size:21px;font-weight:600}#heard{text-align:center;color:#4b566e;margin-top:6px}#ans:not(:empty){margin-top:18px}
-#siri li{margin:12px 0}#siri b{font-weight:700}#siri .row{margin:8px 0}
+#siri li,#yp li{margin:12px 0}#siri b,#yp b{font-weight:700}#siri .row{margin:8px 0}
 dialog.wide{width:min(900px,calc(100vw - 28px))}
 #ans{font-size:clamp(19px,2.1vw,27px);-webkit-user-select:text;user-select:text}
 dialog label{display:block;font-weight:600;margin-top:14px}.f{display:block;width:100%;border:2px solid #14213d;border-radius:12px;padding:12px 14px;font-size:18px;-webkit-user-select:text;user-select:text}
@@ -74,7 +75,7 @@ dialog label{display:block;font-weight:600;margin-top:14px}.f{display:block;widt
 .tune output{font-weight:500;color:#4b566e;font-variant-numeric:tabular-nums}.tune input{grid-column:1/-1}
 .tune input::-webkit-slider-runnable-track{height:22px;border-radius:11px;background:var(--t);box-shadow:inset 0 0 0 1px #14213d40}.tune input::-moz-range-track{height:22px;border-radius:11px;background:var(--t);box-shadow:inset 0 0 0 1px #14213d40}
 .tune input::-webkit-slider-thumb{width:36px;height:36px;margin-top:-7px;border:4px solid #14213d}.tune input::-moz-range-thumb{width:28px;height:28px;border:4px solid #14213d}
-@media(max-width:700px){#a .wx{text-align:left}#a .act{padding-bottom:26px}#home{grid-template-columns:minmax(0,1fr)}.scene,.ctl{grid-row:auto}#fl .scene svg{height:210px}.ctl{gap:4px 12px;padding-bottom:18px}.sw{width:48px;height:48px}}
+@media(max-width:700px){.apps{margin-left:0}.apps a{padding:0 13px}#a .wx{text-align:left}#a .act{padding-bottom:26px}#home{grid-template-columns:minmax(0,1fr)}.scene,.ctl{grid-row:auto}#fl .scene svg{height:210px}.ctl{gap:4px 12px;padding-bottom:18px}.sw{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <main id="a">
@@ -86,7 +87,7 @@ dialog label{display:block;font-weight:600;margin-top:14px}.f{display:block;widt
   </svg>
   <canvas id="fx" aria-hidden="true"></canvas>
   <div class="top"><div><h1 class="clock" data-t></h1><p class="date" data-d></p></div><div class="wx"><b data-temp></b><span data-sum></span><br><span data-next></span></div></div>
-  <div class="act"><button id="mic"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Sprechen</button><button data-open="pics">Diashow</button><button data-open="cfg">Einstellungen</button></div>
+  <div class="act"><button id="mic"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Sprechen</button><button data-open="pics">Diashow</button><button data-open="cfg">Einstellungen</button><nav class="apps" aria-label="Apps"><a data-app="YouPlay" href="shortcuts://run-shortcut?name=YouPlay"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path fill="currentColor" d="M10 9v6l5-3z"/></svg>YouPlay</a><a data-app="Safari" href="x-safari-https://www.google.de/"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" d="m16.5 7.5-3 6-6 3 3-6z"/></svg>Safari</a><a data-app="Wetter" href="weather://"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6 11.1 4 4 0 0 0 7 19zM17 3v1.5M21.5 7.5H20M20.2 4.3l-1 1"/></svg>Wetter</a></nav></div>
   <div id="home">
   <section class="room" id="wz"><div class="scene"><svg viewBox="0 0 900 400" aria-hidden="true"><defs><radialGradient id="g-klein"><stop class="gs" stop-opacity=".95"/><stop class="gs" offset=".35" stop-opacity=".5"/><stop class="gs" offset="1" stop-opacity="0"/></radialGradient><radialGradient id="g-gross"><stop class="gs" stop-opacity=".95"/><stop class="gs" offset=".35" stop-opacity=".5"/><stop class="gs" offset="1" stop-opacity="0"/></radialGradient><radialGradient id="g-tv"><stop class="gs" stop-opacity=".95"/><stop class="gs" offset=".35" stop-opacity=".5"/><stop class="gs" offset="1" stop-opacity="0"/></radialGradient><linearGradient id="win" x2="0" y2="1"><stop stop-color="var(--s1)"/><stop offset="1" stop-color="var(--s2)"/></linearGradient></defs>
 <g data-lamp="tv"><ellipse class="glow" cx="450" cy="215" rx="260" ry="190" fill="url(#g-tv)"/></g>
@@ -117,7 +118,8 @@ dialog label{display:block;font-weight:600;margin-top:14px}.f{display:block;widt
 <li>Füge <b>Inhalte von URL abrufen</b> hinzu und setze diese Adresse ein:<div class="row"><button data-copy="url">Adresse kopieren</button></div></li>
 <li>Klappe die Aktion auf. Methode: <b>POST</b>, Haupttext: <b>JSON</b>. Lege dort zwei Textfelder an:<br>Schlüssel <b>code</b>, als Text dein Zugangscode<div class="row"><button data-copy="code">Zugangscode kopieren</button></div>Schlüssel <b>text</b>, als Text die Variable <b>Diktierter Text</b></li>
 <li>Füge <b>Text sprechen</b> hinzu, mit <b>Inhalte von URL</b> als Text. Fertig.</li></ol>
-<p>Danach sagst du „Hey Siri, Butler“ und zum Beispiel „großes Licht blau“.</p><div class="row"><button data-close>Schließen</button></div><small>Der Kurzbefehl enthält deinen Zugangscode. Teile ihn mit niemandem.</small></dialog>
+<p>Danach sagst du „Hey Siri, Butler“ und zum Beispiel „großes Licht blau“. Apps öffnet Siri ohne Einrichtung: „Hey Siri, öffne YouPlay“.</p><div class="row"><button class="go" id="bu">Butler testen</button><button data-close>Schließen</button></div><small>Der Kurzbefehl enthält deinen Zugangscode. Teile ihn mit niemandem.</small></dialog>
+<dialog id="yp"><h2>YouPlay einrichten</h2><p>YouPlay lässt sich nur über einen Kurzbefehl öffnen. Den legst du auf diesem Gerät einmal an.</p><ol><li>Öffne die App <b>Kurzbefehle</b> und tippe auf <b>+</b>.</li><li>Füge die Aktion <b>App öffnen</b> hinzu und wähle <b>YouPlay</b>.</li><li>Nenne den Kurzbefehl genau <b>YouPlay</b> und tippe auf <b>Fertig</b>.</li></ol><div class="row"><button class="go" id="yo">Fertig, YouPlay öffnen</button><button data-close>Schließen</button></div></dialog>
 <dialog id="lamp"><h2 id="ln"></h2><button id="lt" class="go"></button>
 <label class="tune">Helligkeit<output id="oh"></output><input type="range" id="th" min="1" max="100"></label>
 <label class="tune">Farbe<output id="of"></output><input type="range" id="tf" min="0" max="359" style="--t:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)"></label>
@@ -125,7 +127,7 @@ dialog label{display:block;font-weight:600;margin-top:14px}.f{display:block;widt
 <label class="tune" id="lw">Weißton, warm bis kalt<output id="ow"></output><input type="range" id="tw" min="0" max="100" style="--t:linear-gradient(90deg,#ffb552,#fff3df,#cfe4ff)"></label>
 <div class="row" id="sws"></div><div class="row"><button data-close>Fertig</button></div></dialog>
 <dialog id="pics"><h2>Diashow</h2><p>Nach fünf Minuten ohne Berührung startet sie von selbst. Antippen beendet sie.</p><div class="row"><button class="go" id="ps">Jetzt starten</button><button id="pf">Fotos hinzufügen</button><button id="pd">Alle entfernen</button><button data-close>Schließen</button></div><input type="file" id="files" accept="image/*" multiple hidden><small id="pn" role="status"></small></dialog>
-<dialog id="cfg"><h2>Einstellungen</h2><form id="cf"><label for="url">Adresse des Vermittlers</label><input class="f" id="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://ipad-zentrale.….workers.dev"><label for="code">Zugangscode</label><input class="f" id="code" type="password" autocomplete="off"><div class="row"><button class="go">Speichern und verbinden</button><button type="button" data-close>Schließen</button></div></form><small>Beides bleibt nur auf diesem Gerät gespeichert.</small><div class="row"><button data-open="siri">Hey Siri einrichten</button></div></dialog>
+<dialog id="cfg"><h2>Einstellungen</h2><form id="cf"><label for="url">Adresse des Vermittlers</label><input class="f" id="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://ipad-zentrale.….workers.dev"><label for="code">Zugangscode</label><input class="f" id="code" type="password" autocomplete="off"><div class="row"><button class="go">Speichern und verbinden</button><button type="button" data-close>Schließen</button></div></form><small>Beides bleibt nur auf diesem Gerät gespeichert.</small><div class="row"><button data-open="siri">Hey Siri einrichten</button><button data-open="yp">YouPlay einrichten</button></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),all=s=>document.querySelectorAll(s);
@@ -260,9 +262,15 @@ async function pic(){const me=run,s=$('show'),d=document.createElement('div');if
 function start(){all('dialog').forEach(d=>d.open&&d.close());const s=$('show');s.innerHTML='<p><b data-t></b><span data-temp></span> <span data-sum></span></p>';s.hidden=false;run++;bag=[];clock();weather();pic();clearInterval(sv);sv=setInterval(pic,12000)}
 $('show').onclick=()=>{const s=$('show');s.hidden=true;run++;clearInterval(sv);s.querySelectorAll('div').forEach(d=>d.u&&URL.revokeObjectURL(d.u));s.innerHTML='';draw();if(Date.now()-lastS>6e4)status(true)};$('ps').onclick=start;
 
+/* Andere Apps öffnen */
+const left=n=>setTimeout(()=>{if(!document.hidden&&document.hasFocus())toast(n+' ließ sich nicht öffnen. Bei geführtem Zugriff sind andere Apps gesperrt.')},3000);
+all('[data-app]').forEach(a=>a.onclick=e=>{if(a.dataset.app==='YouPlay'&&!load('z-youplay',false)){e.preventDefault();$('yp').showModal();return}left(a.dataset.app)});
+$('bu').onclick=()=>{location.href='shortcuts://run-shortcut?name=Butler';left('Butler')};
+$('yo').onclick=()=>{save('z-youplay',true);$('yp').close();document.querySelector('[data-app=YouPlay]').click()};
+
 /* Bildschirm wach halten */
 let lock;async function wake(){if(document.hidden||lock&&!lock.released)return;try{lock=await navigator.wakeLock.request('screen')}catch{}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){wake();clock();fetchW();status(true)}});addEventListener('pointerdown',wake);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){idle=Date.now();wake();clock();fetchW();status(true)}});addEventListener('pointerdown',wake);
 
 let idle=Date.now();for(const x of['pointerdown','keydown','input'])addEventListener(x,()=>idle=Date.now(),true);
 setInterval(()=>{clock();if($('show').hidden&&!$('ask').open&&!$('cfg').open&&Date.now()-idle>3e5)start()},1000);
