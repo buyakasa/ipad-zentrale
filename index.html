@@ -63,6 +63,10 @@ dialog .go{background:#14213d;color:#fff}
 .sw{width:58px;height:58px;border-radius:50%!important;padding:0!important}
 .sw[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 0 0 8px #14213d}
 dialog small{font-size:14px;color:#4b566e;display:block}
+#a #mic{display:flex;align-items:center;gap:10px;min-height:64px;padding:0 30px;font-size:21px}#a .act{align-items:center}
+#ball{display:block;width:132px;height:132px;border-radius:50%!important;margin:6px auto 14px;padding:0;background:#5b2a6e!important;color:#fff;box-shadow:0 0 0 calc(var(--lv,0)*20px) #5b2a6e40;transition:box-shadow .08s}#ball.wait{opacity:.5}#ball svg{width:58px;height:58px;vertical-align:middle}
+#say{text-align:center;font-size:21px;font-weight:600}#heard{text-align:center;color:#4b566e;margin-top:6px}#ans:not(:empty){margin-top:18px}
+#siri li{margin:12px 0}#siri b{font-weight:700}#siri .row{margin:8px 0}
 dialog.wide{width:min(900px,calc(100vw - 28px))}
 #ans{font-size:clamp(19px,2.1vw,27px);-webkit-user-select:text;user-select:text}
 dialog label{display:block;font-weight:600;margin-top:14px}.f{display:block;width:100%;border:2px solid #14213d;border-radius:12px;padding:12px 14px;font-size:18px;-webkit-user-select:text;user-select:text}
@@ -82,7 +86,7 @@ dialog label{display:block;font-weight:600;margin-top:14px}.f{display:block;widt
   </svg>
   <canvas id="fx" aria-hidden="true"></canvas>
   <div class="top"><div><h1 class="clock" data-t></h1><p class="date" data-d></p></div><div class="wx"><b data-temp></b><span data-sum></span><br><span data-next></span></div></div>
-  <div class="act"><button data-open="ask">Etwas fragen</button><button data-open="pics">Diashow</button><button data-open="cfg">Einstellungen</button></div>
+  <div class="act"><button id="mic"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Sprechen</button><button data-open="pics">Diashow</button><button data-open="cfg">Einstellungen</button></div>
   <div id="home">
   <section class="room" id="wz"><div class="scene"><svg viewBox="0 0 900 400" aria-hidden="true"><defs><radialGradient id="g-klein"><stop class="gs" stop-opacity=".95"/><stop class="gs" offset=".35" stop-opacity=".5"/><stop class="gs" offset="1" stop-opacity="0"/></radialGradient><radialGradient id="g-gross"><stop class="gs" stop-opacity=".95"/><stop class="gs" offset=".35" stop-opacity=".5"/><stop class="gs" offset="1" stop-opacity="0"/></radialGradient><radialGradient id="g-tv"><stop class="gs" stop-opacity=".95"/><stop class="gs" offset=".35" stop-opacity=".5"/><stop class="gs" offset="1" stop-opacity="0"/></radialGradient><linearGradient id="win" x2="0" y2="1"><stop stop-color="var(--s1)"/><stop offset="1" stop-color="var(--s2)"/></linearGradient></defs>
 <g data-lamp="tv"><ellipse class="glow" cx="450" cy="215" rx="260" ry="190" fill="url(#g-tv)"/></g>
@@ -106,7 +110,14 @@ dialog label{display:block;font-weight:600;margin-top:14px}.f{display:block;widt
   </div>
 </main>
 <button id="show" hidden aria-label="Diashow beenden"></button><div id="toast" role="status" hidden></div>
-<dialog id="ask" class="wide"><h2>Was möchtest du wissen?</h2><form id="qf" class="row"><input id="q" aria-label="Deine Frage" autocomplete="off" maxlength="2000" placeholder="Zum Beispiel: Was koche ich mit Kartoffeln und Eiern?"><button class="go" id="qb">Fragen</button></form><p id="ans" aria-live="polite"></p><div class="row"><button data-close>Schließen</button></div><small>Zum Sprechen tippst du auf das Mikrofon der iPad-Tastatur. Antworten kommen von Gemini und können falsch sein.</small></dialog>
+<dialog id="ask" class="wide"><button id="ball" aria-label="Sprechen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><p id="say" role="status"></p><p id="heard"></p><p id="ans"></p><form id="qf" class="row"><input id="q" aria-label="Lieber tippen" autocomplete="off" maxlength="2000" placeholder="Oder hier tippen"><button class="go">Los</button></form><div class="row"><button data-close>Schließen</button></div><small>Aufnahmen gehen zum Verstehen an Google Gemini. Antworten können falsch sein.</small></dialog>
+<dialog id="siri" class="wide"><h2>Hey Siri einrichten</h2><p>Einmal auf dem iPhone oder iPad anlegen. Mit iCloud erscheint der Kurzbefehl auch auf deinen anderen Geräten.</p><ol>
+<li>Öffne die App <b>Kurzbefehle</b>, tippe auf <b>+</b> und nenne den Kurzbefehl <b>Butler</b>.</li>
+<li>Füge die Aktion <b>Text diktieren</b> hinzu.</li>
+<li>Füge <b>Inhalte von URL abrufen</b> hinzu und setze diese Adresse ein:<div class="row"><button data-copy="url">Adresse kopieren</button></div></li>
+<li>Klappe die Aktion auf. Methode: <b>POST</b>, Haupttext: <b>JSON</b>. Lege dort zwei Textfelder an:<br>Schlüssel <b>code</b>, als Text dein Zugangscode<div class="row"><button data-copy="code">Zugangscode kopieren</button></div>Schlüssel <b>text</b>, als Text die Variable <b>Diktierter Text</b></li>
+<li>Füge <b>Text sprechen</b> hinzu, mit <b>Inhalte von URL</b> als Text. Fertig.</li></ol>
+<p>Danach sagst du „Hey Siri, Butler“ und zum Beispiel „großes Licht blau“.</p><div class="row"><button data-close>Schließen</button></div><small>Der Kurzbefehl enthält deinen Zugangscode. Teile ihn mit niemandem.</small></dialog>
 <dialog id="lamp"><h2 id="ln"></h2><button id="lt" class="go"></button>
 <label class="tune">Helligkeit<output id="oh"></output><input type="range" id="th" min="1" max="100"></label>
 <label class="tune">Farbe<output id="of"></output><input type="range" id="tf" min="0" max="359" style="--t:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)"></label>
@@ -114,7 +125,7 @@ dialog label{display:block;font-weight:600;margin-top:14px}.f{display:block;widt
 <label class="tune" id="lw">Weißton, warm bis kalt<output id="ow"></output><input type="range" id="tw" min="0" max="100" style="--t:linear-gradient(90deg,#ffb552,#fff3df,#cfe4ff)"></label>
 <div class="row" id="sws"></div><div class="row"><button data-close>Fertig</button></div></dialog>
 <dialog id="pics"><h2>Diashow</h2><p>Nach fünf Minuten ohne Berührung startet sie von selbst. Antippen beendet sie.</p><div class="row"><button class="go" id="ps">Jetzt starten</button><button id="pf">Fotos hinzufügen</button><button id="pd">Alle entfernen</button><button data-close>Schließen</button></div><input type="file" id="files" accept="image/*" multiple hidden><small id="pn" role="status"></small></dialog>
-<dialog id="cfg"><h2>Einstellungen</h2><form id="cf"><label for="url">Adresse des Vermittlers</label><input class="f" id="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://ipad-zentrale.….workers.dev"><label for="code">Zugangscode</label><input class="f" id="code" type="password" autocomplete="off"><div class="row"><button class="go">Speichern und verbinden</button><button type="button" data-close>Schließen</button></div></form><small>Beides bleibt nur auf diesem Gerät gespeichert.</small></dialog>
+<dialog id="cfg"><h2>Einstellungen</h2><form id="cf"><label for="url">Adresse des Vermittlers</label><input class="f" id="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://ipad-zentrale.….workers.dev"><label for="code">Zugangscode</label><input class="f" id="code" type="password" autocomplete="off"><div class="row"><button class="go">Speichern und verbinden</button><button type="button" data-close>Schließen</button></div></form><small>Beides bleibt nur auf diesem Gerät gespeichert.</small><div class="row"><button data-open="siri">Hey Siri einrichten</button></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),all=s=>document.querySelectorAll(s);
@@ -137,7 +148,7 @@ $('cf2').innerHTML=ctl('flur')+'<div class="joint"><button id="off">Alle Lampen 
 let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)};
 async function api(path,body={}){
  if(!C.url||!C.code)throw Error('Noch nicht verbunden. Trage unter Einstellungen Adresse und Zugangscode ein.');
- let r;try{r=await fetch(C.url+path,{method:'POST',headers:{Authorization:'Bearer '+C.code,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(path==='/frage'?60000:15000)})}catch{throw Error('Der Vermittler ist nicht erreichbar. Prüfe WLAN und Adresse.')}
+ let r;try{r=await fetch(C.url+path,{method:'POST',headers:{Authorization:'Bearer '+C.code,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(path==='/sprich'?45000:15000)})}catch{throw Error('Der Vermittler ist nicht erreichbar. Prüfe WLAN und Adresse.')}
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.text||'Fehler '+r.status);return j}
 function paint(){
  const g=id=>{const m=members(id).map(i=>L[i]),on=m.filter(l=>l.an);return{an:!!on.length,hell:on.length?Math.round(on.reduce((s,l)=>s+l.hell,0)/on.length):0,farbe:(on[0]||m[0]).farbe}};
@@ -191,7 +202,44 @@ function draw(){cancelAnimationFrame(raf);const c=$('fx'),w=c.clientWidth,h=c.cl
  if(fall!=='*'&&!calm&&$('show').hidden)raf=requestAnimationFrame(draw)}
 addEventListener('resize',()=>draw());
 
-$('qf').onsubmit=async e=>{e.preventDefault();const f=$('q').value.trim();if(!f||$('qb').disabled)return;$('q').blur();$('qb').disabled=true;$('ans').textContent='Einen Moment …';try{$('ans').textContent=(await api('/frage',{frage:f})).text}catch(x){$('ans').textContent=x.message}$('qb').disabled=false};
+/* Sprechen: aufnehmen, bei Stille automatisch abschicken, Antwort vorlesen */
+let rec=null,turn=0,talk=[],lastT=0;
+const say=t=>$('say').textContent=t;
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de')&&v.localService);if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
+function hush(){turn++;if(rec){rec.stop();rec=null}try{speechSynthesis.cancel()}catch{}$('ball').classList.remove('wait');$('ball').style.setProperty('--lv',0)}
+async function record(me){
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ const ac=new(window.AudioContext||webkitAudioContext)();const end=()=>{stream.getTracks().forEach(t=>t.stop());ac.close().catch(()=>{})};
+ if(me!==turn){end();return null}await ac.resume();
+ return new Promise(ok=>{const src=ac.createMediaStreamSource(stream),p=ac.createScriptProcessor(4096,1,1),buf=[],rate=ac.sampleRate;let n=0,noise=.02,heard=0,quiet=0,done=false;
+  const fin=x=>{if(done)return;done=true;clearTimeout(guard);p.onaudioprocess=null;src.disconnect();p.disconnect();end();rec=null;ok(x&&heard?{buf,rate}:null)};
+  const guard=setTimeout(()=>fin(true),16000);rec={stop:()=>fin(false),send:()=>fin(true)};
+  p.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),dt=d.length/rate;let s=0;for(const v of d)s+=v*v;const l=Math.sqrt(s/d.length);buf.push(new Float32Array(d));n+=dt;
+   if(!heard)noise=Math.min(noise,Math.max(l,.002));const loud=l>Math.max(.01,noise*3);$('ball').style.setProperty('--lv',Math.min(1,l*7).toFixed(2));
+   if(loud){heard+=dt;quiet=0}else quiet+=dt;if(heard<.15&&quiet>1)heard=0;if(heard&&quiet>1.3||n>14)fin(true);else if(!heard&&n>7)fin(false)};
+  src.connect(p);p.connect(ac.destination)})}
+function wav({buf,rate}){const len=buf.reduce((s,b)=>s+b.length,0),all=new Float32Array(len);let o=0;for(const b of buf){all.set(b,o);o+=b.length}
+ const k=rate/16000,n=Math.floor(len/k),v=new DataView(new ArrayBuffer(44+n*2)),str=(p,t)=>[...t].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+ str(0,'RIFF');v.setUint32(4,36+n*2,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++){const a=Math.floor(i*k),b=Math.max(a+1,Math.floor((i+1)*k));let s=0;for(let j=a;j<b;j++)s+=all[j]||0;v.setInt16(44+i*2,Math.max(-1,Math.min(1,s/(b-a)))*32767,true)}
+ const u=new Uint8Array(v.buffer);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)}
+async function ask(body,me){$('ball').classList.add('wait');say('Einen Moment …');if(Date.now()-lastT>3e5)talk=[];
+ try{const r=await api('/sprich',{...body,verlauf:talk});if(r.licht)setTimeout(()=>status(true),1200);if(me!==turn)return;
+  lastT=Date.now();talk.push({ich:true,t:r.gehoert||'?'},{t:r.text||r.sprich});talk=talk.slice(-6);
+  say(r.text?r.sprich:'');$('heard').textContent=r.gehoert?`„${r.gehoert}“`:'';$('ans').textContent=r.text||r.sprich;speak(r.sprich)}
+ catch(e){if(me===turn){say('Das hat nicht geklappt');$('ans').textContent=e.message;speak(e.message)}}
+ if(me===turn)$('ball').classList.remove('wait')}
+async function listen(){
+ if(rec){rec.send();return}hush();const me=turn;try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}
+ if(!$('ask').open)$('ask').showModal();$('heard').textContent=$('ans').textContent='';
+ if(!C.url||!C.code){say('Noch nicht verbunden');$('ans').textContent='Trage zuerst unter Einstellungen Adresse und Zugangscode ein.';return}
+ say('Ich höre zu …');let a;
+ try{a=await record(me)}catch(e){if(me===turn){say('Kein Zugriff aufs Mikrofon');$('ans').textContent=e.name==='NotAllowedError'?'Erlaube das Mikrofon, wenn das Gerät danach fragt. Sonst: Einstellungen des iPads, Apps, Safari, Mikrofon.':'Das Mikrofon lässt sich nicht starten. Du kannst unten tippen.'}return}
+ if(me!==turn)return;$('ball').style.setProperty('--lv',0);if(!a){say('Ich habe nichts gehört. Tippe zum Wiederholen.');return}
+ ask({audio:wav(a)},me)}
+$('mic').onclick=$('ball').onclick=listen;$('ask').addEventListener('close',hush);
+$('qf').onsubmit=e=>{e.preventDefault();const t=$('q').value.trim();if(!t)return;$('q').value='';$('q').blur();hush();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}$('heard').textContent=$('ans').textContent='';ask({text:t},turn)};
+all('[data-copy]').forEach(b=>b.onclick=async()=>{const v=b.dataset.copy==='url'?C.url&&C.url+'/siri':C.code;if(!v)return toast('Trage zuerst Adresse und Zugangscode ein.');const old=b.textContent;try{await navigator.clipboard.writeText(v);b.textContent='Kopiert'}catch{b.textContent='Kopieren nicht möglich'}setTimeout(()=>b.textContent=old,2000)});
 $('cf').onsubmit=async e=>{e.preventDefault();let u=$('url').value.trim().replace(/\/+$/,'');if(u&&!/^https?:/.test(u))u='https://'+u;C={url:u,code:$('code').value.trim()};save('z-zugang',C);if(await status()){$('cfg').close();if(!Object.keys(bad).length)toast('Verbunden.')}};
 
 /* Fotos: verkleinert in der Datenbank dieses Geräts */
@@ -220,7 +268,7 @@ let idle=Date.now();for(const x of['pointerdown','keydown','input'])addEventList
 setInterval(()=>{clock();if($('show').hidden&&!$('ask').open&&!$('cfg').open&&Date.now()-idle>3e5)start()},1000);
 addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.l)flip(d.l);if(d.n){cur=d.n;paint();$('lamp').showModal()}if(d.c)change(cur,{an:true,farbe:d.c});if('close'in d)b.closest('dialog').close();
- if(d.open){if(d.open==='cfg'){$('url').value=C.url;$('code').value=C.code}if(d.open==='pics')count();$(d.open).showModal()}});
+ if(d.open){if(d.open==='cfg'){$('url').value=C.url;$('code').value=C.code}if(d.open==='pics')count();all('dialog').forEach(x=>x.open&&x.close());$(d.open).showModal()}});
 $('lt').onclick=()=>flip(cur);$('bt').onclick=()=>flip('beide');$('off').onclick=()=>change('alle',{an:false});
 clock();weather();paint();sky();fetchW();count();wake();status(true);
 setInterval(fetchW,9e5);setInterval(sky,3e5);setInterval(()=>{if(!document.hidden)status(true)},6e5);
