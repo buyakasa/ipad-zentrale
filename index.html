@@ -111,7 +111,7 @@ dialog label{display:block;font-weight:600;margin-top:14px}.f{display:block;widt
   </div>
 </main>
 <button id="show" hidden aria-label="Diashow beenden"></button><div id="toast" role="status" hidden></div>
-<dialog id="ask" class="wide"><button id="ball" aria-label="Sprechen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><p id="say" role="status"></p><p id="heard"></p><p id="ans"></p><form id="qf" class="row"><input id="q" aria-label="Lieber tippen" autocomplete="off" maxlength="2000" placeholder="Oder hier tippen"><button class="go">Los</button></form><div class="row"><button data-close>Schließen</button></div><small>Aufnahmen gehen zum Verstehen an Google Gemini. Antworten können falsch sein.</small></dialog>
+<dialog id="ask" class="wide"><button id="ball" aria-label="Sprechen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><p id="say" role="status"></p><p id="heard"></p><p id="ans"></p><small id="dur"></small><form id="qf" class="row"><input id="q" aria-label="Lieber tippen" autocomplete="off" maxlength="2000" placeholder="Oder hier tippen"><button class="go">Los</button></form><div class="row"><button data-close>Schließen</button></div><small>Aufnahmen gehen zum Verstehen an Google Gemini. Antworten können falsch sein.</small></dialog>
 <dialog id="siri" class="wide"><h2>Hey Siri einrichten</h2><p>Einmal auf dem iPhone oder iPad anlegen. Mit iCloud erscheint der Kurzbefehl auch auf deinen anderen Geräten.</p><ol>
 <li>Öffne die App <b>Kurzbefehle</b>, tippe auf <b>+</b> und nenne den Kurzbefehl <b>Butler</b>.</li>
 <li>Füge die Aktion <b>Text diktieren</b> hinzu.</li>
@@ -213,29 +213,30 @@ async function record(me){
  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
  const ac=new(window.AudioContext||webkitAudioContext)();const end=()=>{stream.getTracks().forEach(t=>t.stop());ac.close().catch(()=>{})};
  if(me!==turn){end();return null}await ac.resume();
- return new Promise(ok=>{const src=ac.createMediaStreamSource(stream),p=ac.createScriptProcessor(4096,1,1),buf=[],rate=ac.sampleRate;let n=0,noise=.02,heard=0,quiet=0,done=false;
-  const fin=x=>{if(done)return;done=true;clearTimeout(guard);p.onaudioprocess=null;src.disconnect();p.disconnect();end();rec=null;ok(x&&heard?{buf,rate}:null)};
+ return new Promise(ok=>{const src=ac.createMediaStreamSource(stream),p=ac.createScriptProcessor(4096,1,1),buf=[],rate=ac.sampleRate;let n=0,from=0,noise=.02,heard=0,quiet=0,done=false;
+  const fin=x=>{if(done)return;done=true;clearTimeout(guard);p.onaudioprocess=null;src.disconnect();p.disconnect();end();rec=null;ok(x&&heard?{buf:buf.slice(from),rate}:null)};
   const guard=setTimeout(()=>fin(true),16000);rec={stop:()=>fin(false),send:()=>fin(true)};
   p.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),dt=d.length/rate;let s=0;for(const v of d)s+=v*v;const l=Math.sqrt(s/d.length);buf.push(new Float32Array(d));n+=dt;
    if(!heard)noise=Math.min(noise,Math.max(l,.002));const loud=l>Math.max(.01,noise*3);$('ball').style.setProperty('--lv',Math.min(1,l*7).toFixed(2));
-   if(loud){heard+=dt;quiet=0}else quiet+=dt;if(heard<.15&&quiet>1)heard=0;if(heard&&quiet>1.3||n>14)fin(true);else if(!heard&&n>7)fin(false)};
+   if(loud){if(!heard)from=Math.max(0,buf.length-1-Math.ceil(.4/dt));heard+=dt;quiet=0}else quiet+=dt;if(heard<.15&&quiet>1)heard=0;if(heard&&quiet>.9||n>14)fin(true);else if(!heard&&n>7)fin(false)};
   src.connect(p);p.connect(ac.destination)})}
 function wav({buf,rate}){const len=buf.reduce((s,b)=>s+b.length,0),all=new Float32Array(len);let o=0;for(const b of buf){all.set(b,o);o+=b.length}
  const k=rate/16000,n=Math.floor(len/k),v=new DataView(new ArrayBuffer(44+n*2)),str=(p,t)=>[...t].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
  str(0,'RIFF');v.setUint32(4,36+n*2,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++){const a=Math.floor(i*k),b=Math.max(a+1,Math.floor((i+1)*k));let s=0;for(let j=a;j<b;j++)s+=all[j]||0;v.setInt16(44+i*2,Math.max(-1,Math.min(1,s/(b-a)))*32767,true)}
  const u=new Uint8Array(v.buffer);let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t)}
-async function ask(body,me){$('ball').classList.add('wait');say('Einen Moment …');if(Date.now()-lastT>3e5)talk=[];
+async function ask(body,me){$('ball').classList.add('wait');say('Einen Moment …');$('dur').textContent='';const t0=performance.now();if(Date.now()-lastT>3e5)talk=[];
  try{const r=await api('/sprich',{...body,verlauf:talk});if(r.licht)setTimeout(()=>status(true),1200);if(me!==turn)return;
   lastT=Date.now();talk.push({ich:true,t:r.gehoert||'?'},{t:r.text||r.sprich});talk=talk.slice(-6);
-  say(r.text?r.sprich:'');$('heard').textContent=r.gehoert?`„${r.gehoert}“`:'';$('ans').textContent=r.text||r.sprich;speak(r.sprich)}
+  say(r.text?r.sprich:'');$('heard').textContent=r.gehoert?`„${r.gehoert}“`:'';$('ans').textContent=r.text||r.sprich;speak(r.sprich);
+  const z=r.zeit,f=x=>(x/1000).toFixed(1).replace('.',',');$('dur').textContent=`Reaktion ${f(performance.now()-t0)} s`+(z?` (Verstehen ${f(z.verstehen)}, Lampen ${f(z.lampen)})`:'')}
  catch(e){if(me===turn){say('Das hat nicht geklappt');$('ans').textContent=e.message;speak(e.message)}}
  if(me===turn)$('ball').classList.remove('wait')}
 async function listen(){
  if(rec){rec.send();return}hush();const me=turn;try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch{}
  if(!$('ask').open)$('ask').showModal();$('heard').textContent=$('ans').textContent='';
  if(!C.url||!C.code){say('Noch nicht verbunden');$('ans').textContent='Trage zuerst unter Einstellungen Adresse und Zugangscode ein.';return}
- say('Ich höre zu …');let a;
+ say('Ich höre zu …');api('/wach').catch(()=>{});let a;
  try{a=await record(me)}catch(e){if(me===turn){say('Kein Zugriff aufs Mikrofon');$('ans').textContent=e.name==='NotAllowedError'?'Erlaube das Mikrofon, wenn das Gerät danach fragt. Sonst: Einstellungen des iPads, Apps, Safari, Mikrofon.':'Das Mikrofon lässt sich nicht starten. Du kannst unten tippen.'}return}
  if(me!==turn)return;$('ball').style.setProperty('--lv',0);if(!a){say('Ich habe nichts gehört. Tippe zum Wiederholen.');return}
  ask({audio:wav(a)},me)}
